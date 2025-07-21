@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Simple Messaging Webpage</title>
+  <link rel="manifest" href="manifest.json">
+  <script>
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js");
+    }
+  </script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f0f2f5;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      height: 100vh;
+      justify-content: center;
+      align-items: center;
+    }
+    .chat-container {
+      background: white;
+      width: 100%;
+      max-width: 500px;
+      height: 90vh;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      display: flex;
+      flex-direction: column;
+    }
+    .chat-messages {
+      flex: 1;
+      padding: 15px;
+      overflow-y: auto;
+      border-bottom: 1px solid #ccc;
+    }
+    .message {
+      margin-bottom: 10px;
+    }
+    .message span {
+      font-size: 0.8em;
+      color: gray;
+    }
+    .chat-input {
+      display: flex;
+      padding: 10px;
+      background: #fff;
+    }
+    .chat-input input {
+      flex: 1;
+      padding: 10px;
+      font-size: 16px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+    .chat-input button {
+      margin-left: 10px;
+      padding: 10px 15px;
+      background-color: #4CAF50;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .chat-input button:hover {
+      background-color: #45a049;
+    }
+  </style>
+</head>
+<body>
+  <div class="chat-container">
+    <div class="chat-messages" id="messages"></div>
+    <div class="chat-input">
+      <input type="text" id="messageInput" placeholder="Type your message...">
+      <button onclick="sendMessage()">Send</button>
+    </div>
+  </div>
+
+  <script>
+    const messagesDiv = document.getElementById("messages");
+    const input = document.getElementById("messageInput");
+
+    function loadMessages() {
+      const saved = JSON.parse(localStorage.getItem("messages") || "[]");
+      saved.forEach(msg => {
+        const el = document.createElement("div");
+        el.classList.add("message");
+        el.innerHTML = msg;
+        messagesDiv.appendChild(el);
+      });
+      messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    }
+
+    function sendMessage() {
+      const text = input.value.trim();
+      if (text === "") return;
+
+      const time = new Date().toLocaleTimeString();
+      const content = `<strong>You:</strong> ${text} <br><span>${time}</span>`;
+
+      const msg = document.createElement("div");
+      msg.classList.add("message");
+      msg.innerHTML = content;
+      messagesDiv.appendChild(msg);
+
+      saveMessage(content);
+      autoReply(text);
+
+      messagesDiv.scrollTop = messagesDiv.scrollHeight;
+      input.value = "";
+    }
+
+    function saveMessage(html) {
+      const saved = JSON.parse(localStorage.getItem("messages") || "[]");
+      saved.push(html);
+      localStorage.setItem("messages", JSON.stringify(saved));
+    }
+
+    function autoReply(userText) {
+      setTimeout(() => {
+        const reply = document.createElement("div");
+        reply.classList.add("message");
+        reply.innerHTML = `<strong>Bot:</strong> I heard you say "${userText}" <br><span>${new Date().toLocaleTimeString()}</span>`;
+        messagesDiv.appendChild(reply);
+        saveMessage(reply.innerHTML);
+        messagesDiv.scrollTop = messagesDiv.scrollHeight;
+      }, 1000);
+    }
+
+    input.addEventListener("keypress", function (e) {
+      if (e.key === "Enter") {
+        sendMessage();
+      }
+    });
+
+    loadMessages();
+  </script>
+</body>
+</html>
